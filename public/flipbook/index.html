@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>韦丁玉 · 建筑作品集 | 翻页阅览</title>
+<meta name="description" content="韦丁玉建筑作品集完整翻阅版，A4 横向共 30 页，收录社区嵌入式综合养老服务中心、城市高层商业办公综合体、适老化建筑外立面改造装置等全案设计，以及绿色建筑、BIM 建模、施工图实训等竞赛与实训成果。">
+<link rel="canonical" href="https://xiapian-architectral.com/flipbook/index.html">
 <script>
   // 被主站用 iframe 嵌进去时（?embed=1）切到嵌入版式：收掉独立页头尾、
   // 由内页主动报高度给父页面，避免 iframe 出现内部滚动条卡住整页滚动。
@@ -105,6 +107,17 @@ body{
 #seek::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;
   background:var(--sand);cursor:pointer}
 .rotate-tip{display:none}
+/* 静态文字目录：书页由 JS 生成，这里给不执行 JS 的爬虫与访客一份可读索引 */
+.book-index{width:min(1500px,94vw);margin-top:26px;padding-top:18px;
+  border-top:1px solid rgba(217,198,174,.16);color:rgba(217,198,174,.78);
+  font-size:12px;line-height:1.9;letter-spacing:.04em}
+.book-index h1{font-size:15px;font-weight:normal;letter-spacing:.12em;
+  color:var(--sand);margin-bottom:8px}
+.book-index p{margin-bottom:8px}
+.book-index ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;padding:0}
+.book-index li{position:relative;padding-left:14px}
+.book-index li::before{content:"";position:absolute;left:0;top:.85em;
+  width:5px;height:5px;border-radius:50%;background:rgba(217,198,174,.5)}
 @media (max-width:760px) and (orientation:portrait){
   .rotate-tip{display:block;font-size:12px;letter-spacing:.14em;
     color:rgba(217,198,174,.5);margin-top:14px}
@@ -122,6 +135,7 @@ html.embed .top{display:none}
 html.embed .scene{flex:none;padding:6px 0 20px}
 html.embed .bar{padding-top:12px}
 html.embed .rotate-tip{display:none}
+html.embed .book-index{display:none}
 </style>
 </head>
 <body>
@@ -148,6 +162,23 @@ html.embed .rotate-tip{display:none}
     <button class="nav" id="next"><span>下一页</span> ›</button>
   </footer>
   <div class="rotate-tip">横屏阅读体验更佳 ↻</div>
+
+  <section class="book-index" aria-label="作品集文字目录">
+    <h1>韦丁玉 · 建筑作品集 2026 · 全 30 页</h1>
+    <p>A4 横向完整作品集，可点击书页左右两侧、拖拽或使用方向键翻阅。设计作品、图纸与模型均由韦丁玉完成；收录项目与成果如下，各项目分页图纸亦可在本站精选项目区查看。</p>
+    <ul>
+      <li>社区嵌入式综合养老服务中心（2025 · 养老建筑 · 全案设计）</li>
+      <li>城市高层商业办公综合体（2025 · 高层建筑 · 全案设计）</li>
+      <li>适老化建筑外立面改造装置（东北三省适老化设计竞赛 · 省级三等奖）</li>
+      <li>绿色建筑设计与斯维尔采光模拟（辽宁省绿色建筑创新设计大赛 · 省级三等奖）</li>
+      <li>异型报告厅 BIM 建模与施工工序动画（辽宁省大学生 BIM 应用技能大赛 · 省级三等奖）</li>
+      <li>幼儿园建筑施工图实训（AutoCAD 平立剖与节点详图）</li>
+      <li>幼儿园全案设计</li>
+      <li>2026 未来设计师·全国高校数字艺术设计大赛（NCDA）文创产品设计赛道 · 辽宁赛区三等奖</li>
+      <li>2026 工信部 AIGC 初级创作工程师职业能力证书 · 职业认证</li>
+    </ul>
+    <p>设计作品 / 图纸 / 模型：韦丁玉。网站工程：React + Vite，与 AI 协作构建。</p>
+  </section>
 </div>
 
 <script>

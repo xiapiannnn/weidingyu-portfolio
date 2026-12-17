@@ -79,7 +79,7 @@ export default function Projects() {
         <div className="section-head reveal">
           <p className="section-head__eyebrow">SELECTED WORKS / 02</p>
           <h2 className="section-head__title">精选项目</h2>
-          <p className="section-head__note">图片为占位示意，后续将替换为真实作品截图</p>
+          <p className="section-head__note">精选 3 个全案设计项目 · 点击卡片查看完整图纸与效果图</p>
         </div>
 
         <div className="works__grid fx-section" ref={gridRef}>
