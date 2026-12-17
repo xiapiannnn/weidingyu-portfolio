@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-prev-*
+.vite
+.DS_Store
+*.local
+*.log
+
+.vercel
+
+build_pdf/

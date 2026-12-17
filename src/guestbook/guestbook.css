@@ -1,0 +1,47 @@
+/* 嵌入页：只保留留言卡本身，去掉整站的外壳（导航、留白、滚动）。
+   背景垫上主站联系区的同款深色渐变：
+   - 嵌在 iframe 里时，它和父页面（联系区深色底）几乎无缝，卡片照常磨砂；
+   - 被单独打开时（比如兜底卡的新窗口链接），没有父页面垫底也看得清 ——
+     文字是为深底准备的浅白色，垫透明的话浏览器白底会让它们全部隐身。 */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(160deg, #332c25 0%, #2b2622 55%, #1f1b17 100%);
+  background-attachment: fixed;
+}
+
+body {
+  /* 嵌 iframe 时高度由内容决定、本来就不会溢出；
+     单独打开时若内容比屏幕高（窄手机），允许纵向滚动而不是被裁掉 */
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.gb {
+  padding: 2px;
+}
+
+/* 关键：留言卡带主站的 .reveal 出场动画类，它初始是 opacity:0，
+   要靠主站 App 里的 IntersectionObserver 加 is-visible 才显形。
+   独立页没有那套观察器（iframe 里也没有），卡片会永远停在透明
+   —— 表现为「背景在、内容看不见」。这里直接放行： */
+.gb .reveal,
+.gb .reveal.is-visible {
+  opacity: 1;
+  translate: none;
+  transform: none;
+}
+
+.gb .guestbook {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+}
+
+/* 主站 PC 端的打分星挂在吉祥物旁边，所以卡片里这份默认只在窄屏显示。
+   但嵌入页（iframe / 单独打开）里没有吉祥物那份，宽屏不放开的话
+   桌面访客就完全没有地方打分 —— 这里始终显示 */
+.gb .guestbook__rating {
+  display: flex;
+}

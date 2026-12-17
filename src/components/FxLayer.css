@@ -1,0 +1,63 @@
+/* 鼠标跟随特效层：卡片边框辉光 + 粒子 + 点击涟漪 + 全局聚光
+   卡片本体样式沿用站点自带的 .glass / .project / .strength 等 */
+
+.fx-card {
+  --glow-x: 50%;
+  --glow-y: 50%;
+  --glow-intensity: 0;
+  --glow-radius: 320px;
+  position: relative;
+  overflow: hidden;
+  /* 交给 GSAP 控制 transform（倾斜/磁吸），避免和 CSS hover 位移打架 */
+  will-change: transform;
+}
+
+.fx-card:hover {
+  transform: none;
+}
+
+/* 边框辉光：跟随光标的柔光描边 */
+.fx-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--glow-radius) circle at var(--glow-x) var(--glow-y),
+    rgba(160, 126, 92, calc(var(--glow-intensity) * 0.85)) 0%,
+    rgba(160, 126, 92, calc(var(--glow-intensity) * 0.35)) 32%,
+    rgba(160, 126, 92, calc(var(--glow-intensity) * 0.08)) 55%,
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: calc(var(--glow-intensity) * 1);
+  transition: opacity 0.25s ease;
+  z-index: 4;
+}
+
+.fx-particle {
+  mix-blend-mode: multiply;
+}
+
+.fx-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(160, 126, 92, 0.22) 0%, rgba(160, 126, 92, 0.1) 35%, transparent 70%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.fx-spotlight {
+  mix-blend-mode: multiply;
+  will-change: transform, opacity;
+  pointer-events: none;
+}

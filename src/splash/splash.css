@@ -1,0 +1,109 @@
+@import '../components/Splash.css';
+
+/* ============================================================
+   开屏动画：四个方案共用一套深色舞台，各自不同的入场方式。
+   .sp = 开屏本体（之后整体搬进主站），.spv = 预览页外壳
+   ============================================================ */
+
+.spv {
+  min-height: 100vh;
+  padding: 36px clamp(16px, 4vw, 48px) 64px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.spv__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1280px;
+  margin: 0 auto 26px;
+}
+
+.spv__eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--brown);
+}
+
+.spv__title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--brown-deep);
+  font-family: var(--font-serif);
+}
+
+.spv__desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.spv__btn {
+  padding: 9px 20px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--brown-deep);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.spv__btn:hover {
+  color: #f7f4ef;
+  background: var(--brown-deep);
+}
+
+.spv__btn--sm {
+  padding: 6px 16px;
+  font-size: 12px;
+}
+
+.spv__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.spv__card {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.spv__screen {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  overflow: hidden;
+  /* 让里面的字能按屏宽缩放（cqw），而不是按视口宽 */
+  container-type: inline-size;
+  background: linear-gradient(165deg, #332c25 0%, #2b2622 55%, #1f1b17 100%);
+  box-shadow: 0 24px 60px -30px rgba(62, 54, 46, 0.5);
+}
+
+.spv__meta {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+
+.spv__meta b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brown-deep);
+}
+
+.spv__meta span {
+  font-size: 12px;
+  color: var(--muted);
+}

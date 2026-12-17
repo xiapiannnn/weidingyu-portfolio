@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /splash-preview.html
+
+Sitemap: https://xiapian-architectral.com/sitemap.xml

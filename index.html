@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="韦丁玉 · 建筑设计师 — 个人作品集" />
+    <title>韦丁玉 · 建筑设计师 | 个人作品集</title>
+
+    <!-- 可安装应用（PWA）：装到桌面后全屏运行、有自己的图标 -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#3e362e" />
+    <!-- iOS 上「添加到主屏幕」后的表现：隐藏浏览器地址栏、自定义标题 -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="韦丁玉作品集" />
+
+    <!-- React 挂载前的那一下先铺深色，避免开屏前白闪；挂上后由 main.jsx 摘掉 -->
+    <style id="preboot-bg">
+      html { background: #241f1b; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

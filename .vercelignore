@@ -1,0 +1,10 @@
+# 部署时不必上传的东西。Vercel 会自己 npm install，
+# 所以 node_modules 和 dist 都不用传；dist-prev-* 是本地的历史备份包，
+# 加起来七百多兆，传上去只会白白拖慢每次部署。
+node_modules
+dist
+dist-prev-*
+.vercel
+.git
+*.log
+.DS_Store

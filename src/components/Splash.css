@@ -1,0 +1,426 @@
+/* ---------- 开屏本体 ---------- */
+.sp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  text-align: center;
+  color: #f6f2ec;
+  /* 深棕斜向渐变：左上暖 → 右下沉。画得比盒子大一圈，慢慢挪位就成"流动" */
+  background: linear-gradient(165deg, #4a3c2f 0%, #33291f 38%, #2b2622 62%, #1a1613 100%);
+  background-size: 180% 180%;
+  background-position: 0% 0%;
+  animation: sp-flow 34s ease-in-out infinite alternate;
+}
+
+@keyframes sp-flow {
+  to {
+    background-position: 100% 62%;
+  }
+}
+
+/* 签名位置的一层暖沙柔光，跟着动画一起亮起来 */
+.sp::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(62% 44% at 50% 34%, rgba(207, 169, 128, 0.22) 0%, rgba(207, 169, 128, 0) 70%),
+    radial-gradient(80% 60% at 50% 108%, rgba(110, 81, 56, 0.35) 0%, rgba(110, 81, 56, 0) 70%);
+  opacity: 0;
+  /* 先亮起来，之后一辈子缓慢呼吸：微移 + 轻微放大，像追光在呼吸 */
+  animation:
+    sp-glow 1.1s ease-out 0.08s forwards,
+    sp-breathe 26s ease-in-out 1.3s infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes sp-glow {
+  to {
+    opacity: 1;
+  }
+}
+
+/* 呼吸幅度刻意做得很小，别抢签名 */
+@keyframes sp-breathe {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2.5%, -3%, 0) scale(1.09);
+  }
+}
+
+/* A. 签名书写：每笔是「原始填充轮廓 + 书写轨迹遮罩」——
+   遮罩里的轨迹沿骨架匀速生长，墨迹就被一笔一笔"写"出来，笔锋粗细全保留 */
+.sp__ink {
+  width: 74%;
+  height: auto;
+  overflow: visible;
+  /* 视觉微调：签名整体再往右挪一点点（想增减改这个百分比即可） */
+  transform: translateX(3%);
+}
+
+.sp__wipe {
+  /* pathLength=1 归一化后，dashoffset 从 1 收到 0 = 轨迹从起笔画到收笔。
+     早期透明保险：offset=1 恰好卡在 dash 的显示边界上，小笔画（点、缝线）
+     会在还没轮到时漏出一个圆头墨点（手机上特别明显）——所以出场前先完全透明 */
+  opacity: 0;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    sp-wipe var(--dur, 0.3s) linear var(--t0, 0s) forwards,
+    sp-wipe-show 1ms linear var(--t0, 0s) forwards;
+}
+
+@keyframes sp-wipe-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sp-wipe {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 保险丝：动画因故没播（如 mask 内动画不被支持）时，直接显示完整签名 */
+.sp--done .sp__ink path {
+  mask: none;
+}
+
+/* 逐字浮现：名字一个字、英文一个字母地错开进场 */
+.sp__char {
+  display: inline-block;
+  opacity: 0;
+  animation: sp-up 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.sp__name,
+.sp__en,
+.sp__role,
+.sp__sub {
+  margin: 0;
+  opacity: 0;
+  animation: sp-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+/* 整体节奏已压缩约 30%：笔尖 0.17s 起、约 1.4s 写完，之后文字接续 */
+.sp__name,
+.sp__en {
+  opacity: 1;
+  animation: none;
+}
+
+.sp__name {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  letter-spacing: 0.3em;
+  animation-delay: 1.42s;
+}
+
+.sp__en {
+  font-size: 10px;
+  letter-spacing: 0.34em;
+  color: rgba(246, 242, 236, 0.55);
+  animation-delay: 1.55s;
+}
+
+.sp__rule {
+  width: 0;
+  height: 1px;
+  margin: 4px 0;
+  background: #cfa980;
+  animation: sp-rule 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) 1.6s forwards;
+}
+
+.sp__role {
+  font-size: 11.5px;
+  letter-spacing: 0.22em;
+  color: rgba(246, 242, 236, 0.72);
+  animation-delay: 1.75s;
+}
+
+/* B. 建筑线稿：手绘从下往上"长"出来，随后色块图淡入 */
+.sp__draw {
+  position: relative;
+  width: 88%;
+  aspect-ratio: 3 / 2;
+}
+
+.sp__draw-lines {
+  position: absolute;
+  inset: 0;
+  background: url(/media/sketch-lines.png) center / contain no-repeat;
+  clip-path: inset(100% 0 0 0);
+  animation: sp-rise 1s cubic-bezier(0.3, 0, 0.2, 1) 0.15s forwards;
+}
+
+@keyframes sp-rise {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.sp__draw-blocks {
+  position: absolute;
+  inset: 0;
+  background: url(/media/sketch-blocks.png) center / contain no-repeat;
+  opacity: 0;
+  animation: sp-blocks 0.55s ease 1.2s forwards;
+}
+
+@keyframes sp-blocks {
+  to {
+    opacity: 1;
+  }
+}
+
+.sp__name--late {
+  animation-delay: 1.5s;
+}
+
+.sp__role--late {
+  animation-delay: 1.7s;
+}
+
+/* C. 极简字标 */
+.sp__big {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 8cqw, 30px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  opacity: 0;
+  animation: sp-up 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) 0.25s forwards;
+}
+
+.sp__big--2 {
+  animation-delay: 0.42s;
+}
+
+.sp__line {
+  width: 0;
+  height: 1px;
+  margin: 6px 0;
+  background: #cfa980;
+  animation: sp-rule 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) 0.62s forwards;
+}
+
+.sp__sub {
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: rgba(246, 242, 236, 0.66);
+  animation-delay: 0.9s;
+}
+
+@keyframes sp-rule {
+  to {
+    width: 92px;
+  }
+}
+
+/* D. 轴网生长 */
+.sp__grid {
+  position: relative;
+  width: 74%;
+  aspect-ratio: 1 / 1;
+}
+
+.sp__v,
+.sp__h {
+  position: absolute;
+  background: rgba(246, 242, 236, 0.26);
+}
+
+.sp__v {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: sp-v 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.sp__v:nth-child(1) { left: 0; animation-delay: 0.02s; }
+.sp__v:nth-child(2) { left: 25%; animation-delay: 0.08s; }
+.sp__v:nth-child(3) { left: 50%; animation-delay: 0.14s; }
+.sp__v:nth-child(4) { left: 75%; animation-delay: 0.2s; }
+.sp__v:nth-child(5) { left: 100%; animation-delay: 0.26s; }
+
+.sp__h {
+  left: 0;
+  right: 0;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: sp-h 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.sp__h:nth-child(6) { top: 0; animation-delay: 0.32s; }
+.sp__h:nth-child(7) { top: 33%; animation-delay: 0.38s; }
+.sp__h:nth-child(8) { top: 66%; animation-delay: 0.44s; }
+.sp__h:nth-child(9) { top: 100%; animation-delay: 0.5s; }
+
+@keyframes sp-v {
+  to { transform: scaleY(1); }
+}
+
+@keyframes sp-h {
+  to { transform: scaleX(1); }
+}
+
+.sp__mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26%;
+  aspect-ratio: 1 / 1;
+  translate: -50% -50%;
+  border: 1.4px solid #cfa980;
+  border-radius: 3px;
+  opacity: 0;
+  scale: 0.7;
+  animation: sp-mark 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) 0.7s forwards;
+}
+
+@keyframes sp-mark {
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.sp__name--late2 {
+  animation-delay: 1.05s;
+}
+
+.sp__role--late2 {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: rgba(246, 242, 236, 0.6);
+  animation-delay: 1.28s;
+}
+
+/* ---------- 共用 ---------- */
+@keyframes sp-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 620px) {
+  .spv__grid {
+    max-width: 340px;
+  }
+}
+
+/* 系统开了「减少动效」的人：直接给终态，不做动画 */
+@media (prefers-reduced-motion: reduce) {
+  .sp { animation: none; }
+  .sp::before { opacity: 1; animation: none; transform: none; }
+  .sp__ink path { mask: none; }
+  .sp__wipe { animation: none; opacity: 1; }
+  .sp__draw-lines { clip-path: inset(0 0 0 0); animation: none; }
+  .sp__draw-blocks { opacity: 1; animation: none; }
+  .sp__v, .sp__h { transform: none; animation: none; }
+  .sp__mark { opacity: 1; scale: 1; animation: none; }
+  .sp__name, .sp__en, .sp__role, .sp__sub, .sp__big { opacity: 1; transform: none; animation: none; }
+  .sp__rule, .sp__line { width: 92px; animation: none; }
+}
+
+/* ============================================================
+   主站开屏的舞台层（预览页不用的部分）
+   ============================================================ */
+.spstage {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  cursor: pointer;
+}
+
+.spstage--out {
+  opacity: 0;
+  transform: scale(1.015);
+  transition: opacity 0.56s ease, transform 0.56s ease;
+  pointer-events: none;
+}
+
+/* 大屏上收着点：签名最宽 480px、且不超过视口高度的六成，别铺满整个屏幕 */
+.spstage .sp__ink {
+  width: min(74%, 480px, 62vh);
+}
+
+.spstage .sp__name {
+  font-size: clamp(17px, 1.9vw, 22px);
+}
+
+.spstage .sp__en {
+  font-size: clamp(10px, 1vw, 12px);
+}
+
+.spstage .sp__role {
+  font-size: clamp(11.5px, 1.15vw, 14px);
+}
+
+.spstage .sp__rule {
+  height: 1px;
+}
+
+@keyframes spstage-rule-open {
+  to {
+    width: clamp(72px, 12vw, 130px);
+  }
+}
+
+.spstage .sp__rule {
+  animation-name: spstage-rule-open;
+}
+
+.spstage__skip {
+  position: absolute;
+  right: clamp(18px, 4vw, 44px);
+  bottom: clamp(20px, 4vw, 44px);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: rgba(246, 242, 236, 0.42);
+  opacity: 0;
+  animation: sp-up 0.5s ease 1.1s forwards;
+}
+
+/* 播放期间锁滚动，别让背景跟着滚 */
+.is-splash-locked,
+.is-splash-locked body {
+  overflow: hidden;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spstage--out {
+    transition: none;
+  }
+  .spstage__skip {
+    opacity: 0.42;
+    animation: none;
+  }
+}
+
+/* 窄屏（含手机）签名收一点，别顶满屏 */
+@media (max-width: 620px) {
+  .spstage .sp__ink {
+    max-width: none;
+    width: 68%;
+  }
+}

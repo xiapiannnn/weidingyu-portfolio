@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韦丁玉 · 建筑作品集 | 翻页阅览</title>
+<script>
+  // 被主站用 iframe 嵌进去时（?embed=1）切到嵌入版式：收掉独立页头尾、
+  // 由内页主动报高度给父页面，避免 iframe 出现内部滚动条卡住整页滚动。
+  if (new URLSearchParams(location.search).has('embed')) {
+    document.documentElement.classList.add('embed');
+  }
+</script>
+<style>
+:root{
+  --bg-a:#332c25; --bg-b:#1b1714;
+  --paper:#f7f4ef; --ink:#2b2622; --sand:#d9c6ae;
+  --dur:860ms;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:"Noto Serif SC","Songti SC",STSong,Georgia,serif;
+  background:radial-gradient(130% 100% at 50% -10%,var(--bg-a),var(--bg-b) 72%);
+  color:var(--sand);min-height:100vh;overflow-x:hidden;
+}
+.wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 0 26px}
+.top{width:min(1500px,94vw);display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+  border-bottom:1px solid rgba(217,198,174,.16);padding-bottom:14px;margin-bottom:8px}
+.brand{font-size:13px;letter-spacing:.28em;display:flex;align-items:center;gap:10px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--sand);display:inline-block}
+.tip{font-size:12px;letter-spacing:.12em;color:rgba(217,198,174,.55)}
+
+.scene{flex:1;width:100%;display:flex;align-items:center;justify-content:center;
+  perspective:2800px;padding:18px 0 30px}
+.book{position:relative;width:min(1500px,94vw);aspect-ratio:2.828/1;transform-style:preserve-3d}
+/* 合上 / 翻完时只有半边书，投影跟着收窄 */
+.book-shadow{position:absolute;left:3%;right:3%;bottom:-3.5%;height:7%;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.5),rgba(0,0,0,0) 70%);
+  filter:blur(14px);z-index:0;pointer-events:none;transition:left .3s,right .3s}
+.book.only-right .book-shadow{left:50%}
+.book.only-left .book-shadow{right:50%}
+.spine{position:absolute;left:50%;top:0;width:2.4%;height:100%;transform:translateX(-50%);
+  background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.26) 48%,rgba(0,0,0,.26) 52%,rgba(0,0,0,0));
+  z-index:1;pointer-events:none;transition:opacity .3s}
+.book.only-right .spine,.book.only-left .spine{opacity:0}
+
+.sheet{position:absolute;top:0;left:50%;width:50%;height:100%;
+  transform-origin:left center;transform-style:preserve-3d;
+  transition:transform var(--dur) cubic-bezier(.4,.03,.2,1);will-change:transform}
+.sheet.flipped{transform:rotateY(-180deg)}
+.book.no-anim .sheet{transition:none!important}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--paper);overflow:hidden;color:var(--ink)}
+.face.back{transform:rotateY(180deg)}
+/* 靠近书脊的一侧压一点暗角，模拟纸张弧度；不形成图框 */
+.face.front::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(60,45,32,.14),rgba(60,45,32,0) 11%)}
+.face.back::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(60,45,32,0) 89%,rgba(60,45,32,.09))}
+
+/* 图片直接铺满整页，无内边距、无边框、无投影 */
+.plate{position:absolute;inset:0}
+.plate img{width:100%;height:100%;object-fit:cover;display:block;
+  user-select:none;-webkit-user-drag:none}
+/* 单面印刷：每张纸的背面是纯空白页 */
+.face.blank{background:var(--paper)}
+
+/* 封面 / 封底的再生纸材质：只挂在外侧两面，正文内容页完全不受影响。
+   --warm 用暖白原色纸做极轻 multiply（给纸色与斑点），
+   --grain 用中灰高通层做 soft-light（只加纤维，不改整体亮度）。
+   isolation 把混合限制在这一面之内，避免叠到别的纸上去。 */
+.face--material{isolation:isolate}
+.material{position:absolute;inset:0;pointer-events:none;background-repeat:repeat}
+.material--warm{
+  background-image:url('texture-paper.jpg');
+  background-size:480px auto;
+  mix-blend-mode:multiply;
+  opacity:.32;
+  z-index:2;
+}
+.material--grain{
+  background-image:url('texture-recycled.jpg');
+  background-size:480px auto;
+  mix-blend-mode:soft-light;
+  opacity:.26;
+  z-index:3;
+}
+.face--material::after{z-index:4}
+
+.bar{width:min(1500px,94vw);display:flex;align-items:center;justify-content:space-between;
+  gap:24px;border-top:1px solid rgba(217,198,174,.16);padding-top:18px}
+.nav{background:transparent;border:1px solid rgba(217,198,174,.35);color:var(--sand);
+  padding:10px 20px;border-radius:999px;cursor:pointer;font-family:inherit;
+  font-size:13px;letter-spacing:.14em;transition:.25s;white-space:nowrap}
+.nav:hover{background:rgba(217,198,174,.12);border-color:var(--sand)}
+.nav:disabled{opacity:.3;cursor:default}
+.center{flex:1;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:9px}
+.state{font-size:13px;letter-spacing:.2em}
+.count{font-size:11px;letter-spacing:.16em;color:rgba(217,198,174,.45)}
+#seek{width:100%;-webkit-appearance:none;appearance:none;height:2px;
+  background:rgba(217,198,174,.28);outline:none;cursor:pointer}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;
+  border-radius:50%;background:var(--sand);cursor:pointer}
+#seek::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;
+  background:var(--sand);cursor:pointer}
+.rotate-tip{display:none}
+@media (max-width:760px) and (orientation:portrait){
+  .rotate-tip{display:block;font-size:12px;letter-spacing:.14em;
+    color:rgba(217,198,174,.5);margin-top:14px}
+  .tip{display:none}
+  .nav span{display:none}
+}
+@media (prefers-reduced-motion:reduce){:root{--dur:220ms}}
+
+/* ---------- 嵌入主站时的版式 ----------
+   父页面会给 iframe 一个精确高度，所以这里一切「撑满视口」的规则都要撤掉，
+   并且锁掉自身滚动：滚轮才能顺着 iframe 传回主站继续往下滚。 */
+html.embed, html.embed body{min-height:0;height:auto;overflow:hidden;background:transparent}
+html.embed .wrap{min-height:0;padding:20px 0 10px}
+html.embed .top{display:none}
+html.embed .scene{flex:none;padding:6px 0 20px}
+html.embed .bar{padding-top:12px}
+html.embed .rotate-tip{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="dot"></span>翻页阅览 · FLIPBOOK</div>
+    <div class="tip">点击书页左右两侧 / 拖拽 / ← → 键翻页</div>
+  </header>
+
+  <div class="scene">
+    <div class="book" id="book">
+      <div class="book-shadow"></div>
+      <div class="spine"></div>
+    </div>
+  </div>
+
+  <footer class="bar">
+    <button class="nav" id="prev">‹ <span>上一页</span></button>
+    <div class="center">
+      <div class="state" id="state">封面</div>
+      <input type="range" id="seek" min="0" value="0" step="1" aria-label="跳页">
+      <div class="count" id="count">0 / 0</div>
+    </div>
+    <button class="nav" id="next"><span>下一页</span> ›</button>
+  </footer>
+  <div class="rotate-tip">横屏阅读体验更佳 ↻</div>
+</div>
+
+<script>
+(() => {
+  const PAGE_COUNT = 30;
+  const DUR = 860;
+  const pad = n => String(n).padStart(2, '0');
+  const imgSrc = n => `pages/p${pad(n)}.jpg`;
+
+  // 空白页只剩一处：正文首页 p02 之前。
+  // 末尾原来那摊「p29 + 空白页」整摊去掉了，p28 之后直接翻到封底。
+  //   纸 0    : front=p01(封面)      back=空白
+  //   纸 1..13: front=p02,p04..p26   back=p03,p05..p27
+  //   纸 14   : front=p28            back=p30(封底)
+  // 于是：state0 只右半封面 → state1 左空白+右 p02 →
+  //       state2..14 左右各一张图 → state15 只左半封底。
+  // material 只给外侧封面 p01 与封底 p30，正文页保持原样
+  const image = (n, opts = {}) => ({ kind: 'image', src: imgSrc(n), ...opts });
+  const blank = { kind: 'blank' };
+  const sheetsData = [{ front: image(1, { material: true }), back: blank }];
+  for (let n = 2; n <= PAGE_COUNT - 4; n += 2) {
+    sheetsData.push({ front: image(n), back: image(n + 1) });
+  }
+  sheetsData.push({ front: image(PAGE_COUNT - 2), back: image(PAGE_COUNT, { material: true }) });
+  const N = sheetsData.length;
+
+  function faceHTML(f, side) {
+    const dir = side === 'front' ? 'front' : 'back';
+    if (f.kind === 'blank') return `<div class="face ${dir} blank"></div>`;
+    const cls = f.material ? ' face--material' : '';
+    const layers = f.material
+      ? '<div class="material material--warm"></div><div class="material material--grain"></div>'
+      : '';
+    return `<div class="face ${dir}${cls}"><div class="plate"><img data-src="${f.src}" alt="" draggable="false"></div>${layers}</div>`;
+  }
+
+  const book = document.getElementById('book');
+  const sheets = [];
+  sheetsData.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'sheet';
+    el.innerHTML = faceHTML(s.front, 'front') + faceHTML(s.back, 'back');
+    book.appendChild(el);
+    sheets.push(el);
+  });
+
+  // 30 页图一共约 4.5MB。只给当前摊页附近的几张纸挂 src，
+  // 翻到哪儿加载到哪儿，主站首屏不会因为多了本书就变重。
+  function ensureImages() {
+    sheets.forEach((el, i) => {
+      if (Math.abs(i - current) > 3) return;
+      el.querySelectorAll('img[data-src]').forEach(img => {
+        img.src = img.dataset.src;
+        img.removeAttribute('data-src');
+      });
+    });
+  }
+
+  const stateEl = document.getElementById('state');
+  const countEl = document.getElementById('count');
+  const seek = document.getElementById('seek');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  seek.max = N;
+
+  let current = 0;
+  let busy = false;
+  let queue = 0;
+
+  function ui() {
+    ensureImages();
+    let label;
+    if (current === 0) label = '封面';
+    else if (current === N) label = '封底';
+    else if (current === 1) label = '空白页 → 第 2 页';
+    else label = `第 ${2 * current - 1} – ${2 * current} 页`;
+    stateEl.textContent = label;
+    countEl.textContent = `${current} / ${N}`;
+    seek.value = current;
+    prev.disabled = current === 0;
+    next.disabled = current === N;
+  }
+
+  function halfState() {
+    book.classList.toggle('only-right', current === 0);
+    book.classList.toggle('only-left', current === N);
+  }
+
+  // 没翻的纸：越靠前越在上面（当前右页）；翻过去的纸：越晚翻越在上面（当前左页）
+  function layout() {
+    sheets.forEach((el, i) => {
+      const flipped = i < current;
+      el.classList.toggle('flipped', flipped);
+      el.style.zIndex = flipped ? (2 + i) : (2 + N - i);
+    });
+    halfState();
+  }
+
+  function flip(dir) {
+    if (busy) { queue += dir; return; }
+    const target = current + dir;
+    if (target < 0 || target > N) return;
+    const idx = dir > 0 ? current : current - 1;
+    const el = sheets[idx];
+    busy = true;
+    el.style.zIndex = 2 + N + 5;
+    void el.offsetWidth;
+    if (dir > 0) el.classList.add('flipped');
+    else el.classList.remove('flipped');
+    current = target;
+    // 翻页过程中只切半边状态，不重排 z-index（否则动画中的纸会被压下去）
+    halfState();
+    ui();
+    setTimeout(() => {
+      busy = false;
+      layout();
+      if (queue !== 0) {
+        const step = queue > 0 ? 1 : -1;
+        queue += queue > 0 ? -1 : 1;
+        flip(step);
+      }
+    }, DUR + 40);
+  }
+
+  function jump(t) {
+    current = Math.max(0, Math.min(N, t));
+    book.classList.add('no-anim');
+    layout();
+    ui();
+    requestAnimationFrame(() => requestAnimationFrame(() => book.classList.remove('no-anim')));
+  }
+
+  prev.addEventListener('click', () => flip(-1));
+  next.addEventListener('click', () => flip(1));
+  seek.addEventListener('input', e => jump(Number(e.target.value)));
+
+  window.addEventListener('keydown', e => {
+    if (e.target === seek) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); flip(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); flip(-1); }
+    else if (e.key === 'Home') { e.preventDefault(); jump(0); }
+    else if (e.key === 'End') { e.preventDefault(); jump(N); }
+  });
+
+  let startX = null;
+  let lastDragAt = 0;
+  book.addEventListener('pointerdown', e => { startX = e.clientX; });
+  book.addEventListener('pointerup', e => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 55) { lastDragAt = Date.now(); flip(dx < 0 ? 1 : -1); }
+  });
+  window.addEventListener('pointerup', () => { startX = null; });
+  book.addEventListener('click', e => {
+    if (Date.now() - lastDragAt < 350) return;
+    const r = book.getBoundingClientRect();
+    flip(e.clientX - r.left < r.width / 2 ? -1 : 1);
+  });
+  book.addEventListener('dragstart', e => e.preventDefault());
+
+  // 支持在网址后面加 #p3 直接打开第 3 个摊开页，方便分享某一页给对方
+  const initial = Number((/^#p(\d+)$/.exec(location.hash) || [])[1] || 0);
+  current = Math.max(0, Math.min(N, initial));
+  layout();
+  ui();
+
+  // 嵌入主站时主动报高度：父页面据此把 iframe 调到刚好贴合，
+  // 内页因此没有滚动条，滚轮能顺着传回主站继续往下滚。
+  if (document.documentElement.classList.contains('embed') && window.parent !== window) {
+    const wrap = document.querySelector('.wrap');
+    const report = () => window.parent.postMessage(
+      { type: 'wdy-flipbook-height', height: Math.ceil(wrap.getBoundingClientRect().height) }, '*');
+    new ResizeObserver(report).observe(wrap);
+    window.addEventListener('load', report);
+    report();
+  }
+})();
+</script>
+</body>
+</html>

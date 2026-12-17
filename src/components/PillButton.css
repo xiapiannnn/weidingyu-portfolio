@@ -1,0 +1,152 @@
+/* PillButton —— 圆形升起 + 文字上下切换（提取自 PillNav，适配本站配色） */
+
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 34px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--pill-bg, transparent);
+  color: var(--pill-text, #4a443d);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 3px;
+}
+
+/* 从底部升起的圆形 */
+.pill__circle {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  border-radius: 50%;
+  background: var(--circle, #6e5138);
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pill__stack {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  z-index: 2;
+}
+
+.pill__label,
+.pill__label-hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+  will-change: transform, opacity;
+}
+
+.pill__label {
+  position: relative;
+  z-index: 2;
+}
+
+.pill__label-hover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  color: var(--hover-text, #f7f4ef);
+}
+
+/* 尺寸变体 */
+.pill--nav {
+  padding: 9px 18px;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+
+.pill--chip {
+  padding: 6px 16px;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 接入既有样式时的冲突中和 ---------- */
+/* 导航链接：底色与 hover 交由圆形接管 */
+.nav__link.pill {
+  background: transparent;
+  color: var(--pill-text, #4a443d);
+}
+.nav__link.pill:hover {
+  background: transparent;
+  color: var(--pill-text, #4a443d);
+}
+.nav__link.pill.is-active {
+  background: rgba(62, 54, 46, 0.07);
+  color: var(--brown-deep);
+}
+
+/* Hero / 导航 CTA：保留原底色，hover 不再换底色（由圆形填充） */
+.btn.pill:hover {
+  transform: none;
+  box-shadow: 0 16px 34px -16px rgba(62, 54, 46, 0.45);
+}
+.btn--dark.pill:hover {
+  background: var(--brown-deep);
+  color: #f6f2ec;
+}
+.btn--ghost.pill:hover {
+  background: rgba(255, 255, 255, 0.42);
+  color: var(--brown-deep);
+}
+
+/* 胶囊内图标默认尺寸（SVG 无宽高会被算成 0x0） */
+.pill__label svg,
+.pill__label-hover svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* 联系页浅色描边按钮：保留描边，hover 由圆形接管 */
+.btn--outline-light.pill,
+.btn--outline-light.pill:hover {
+  border-color: rgba(246, 242, 236, 0.45);
+}
+.btn--outline-light.pill:hover {
+  background: transparent;
+  color: #f6f2ec;
+}
+
+/* 导航 CTA：保持原尺寸 */
+.nav__cta.pill {
+  padding: 11px 26px;
+  font-size: 14px;
+}
+
+/* 获奖证书按钮 */
+.awards__level.pill,
+.awards__level.pill:hover {
+  border-color: rgba(110, 81, 56, 0.3);
+}
+.awards__level.pill {
+  background: rgba(110, 81, 56, 0.07);
+  border-color: rgba(110, 81, 56, 0.3);
+  color: var(--brown);
+  transform: none;
+}
+.awards__level.pill svg {
+  opacity: 0.8;
+  margin-right: 0;
+}

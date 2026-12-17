@@ -1,0 +1,174 @@
+/* 翻页阅览：暖白页面里嵌一块深色「阅读台」，iframe 与主站同源 */
+
+.flipbook { background: linear-gradient(180deg, var(--bg-soft) 0%, var(--bg) 100%); }
+
+/* 说明文字和「全屏翻阅」并排，窄了就自动换行 */
+.flipbook .section-head__note {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.flipbook__full {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--brown);
+  border-bottom: 1px solid rgba(110, 81, 56, 0.38);
+  padding-bottom: 2px;
+  transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.flipbook__full:hover { color: var(--brown-deep); border-color: var(--brown-deep); }
+
+.flipbook__stage {
+  position: relative;
+  padding: 0 18px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: radial-gradient(130% 100% at 50% -10%, #332c25, #1b1714 72%);
+  border: 1px solid rgba(62, 54, 46, 0.18);
+  box-shadow: 0 34px 76px -38px rgba(62, 54, 46, 0.65);
+  animation: flipbook-in 0.85s var(--ease) both;
+}
+
+.flipbook__frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+
+/* 兜底：iframe 加载了却迟迟没报高度时，别留一块黑洞 */
+.flipbook__offline {
+  min-height: 420px;
+  padding: 78px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  color: #e9dfd0;
+}
+.flipbook__offline__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  color: rgba(233, 223, 208, 0.55);
+}
+.flipbook__offline__title { font-size: 24px; letter-spacing: 0.06em; }
+.flipbook__offline__desc { font-size: 13px; color: rgba(233, 223, 208, 0.7); }
+.flipbook__offline__link {
+  margin-top: 14px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 223, 208, 0.45);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  transition: background 0.3s var(--ease);
+}
+.flipbook__offline__link:hover { background: rgba(233, 223, 208, 0.12); }
+
+/* 手机竖屏：整本横开书太小，直接给封面卡 + 全屏翻阅入口 */
+.flipbook__mobile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  animation: flipbook-in 0.85s var(--ease) both;
+}
+.flipbook__mobile img {
+  width: 42%;
+  flex: none;
+  border-radius: 8px;
+  box-shadow: 0 8px 22px -12px rgba(62, 54, 46, 0.6);
+}
+.flipbook__mobile-body { display: flex; flex-direction: column; gap: 8px; }
+.flipbook__mobile-body strong { font-size: 17px; color: var(--ink); letter-spacing: 0.04em; }
+.flipbook__mobile-body span { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+@keyframes flipbook-in {
+  from { opacity: 0; translate: 0 22px; }
+  to { opacity: 1; translate: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flipbook__stage, .flipbook__mobile { animation: none; }
+}
+@media (max-width: 760px) {
+  .flipbook .section-head { margin-bottom: 34px; }
+  /* 这个标题比其它区块长，手机上要单独收一档，不然会顶破视口 */
+  .flipbook .section-head__title { font-size: clamp(26px, 7.2vw, 36px); letter-spacing: 0.02em; }
+  .flipbook .section-head__note > span { max-width: 100%; }
+  .flipbook__stage { padding: 0; }
+}
+
+/* ---------- 站内全屏阅读器 ----------
+   挂到 document.body（React Portal），不受 .section 的 overflow:hidden 影响。
+   不用 target=_blank：预览面板会吞掉新窗口，那样点「全屏翻阅」会毫无反应。 */
+.flipbook__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200; /* 高于固定导航栏的 100 */
+  display: flex;
+  flex-direction: column;
+  background: #1b1714;
+  animation: flipbook-overlay-in 0.3s var(--ease) both;
+}
+.flipbook__overlay-bar {
+  flex: none;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 20px;
+  color: #d9c6ae;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  background: rgba(0, 0, 0, 0.28);
+  border-bottom: 1px solid rgba(217, 198, 174, 0.16);
+}
+.flipbook__overlay-actions { display: flex; align-items: center; gap: 18px; }
+.flipbook__overlay-link {
+  color: rgba(217, 198, 174, 0.72);
+  border-bottom: 1px solid rgba(217, 198, 174, 0.3);
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+.flipbook__overlay-link:hover { color: #f7f4ef; }
+.flipbook__overlay-close {
+  font: inherit;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  color: #f7f4ef;
+  background: rgba(217, 198, 174, 0.14);
+  border: 1px solid rgba(217, 198, 174, 0.4);
+  border-radius: 999px;
+  padding: 8px 18px;
+  white-space: nowrap;
+  transition: background 0.25s var(--ease);
+}
+.flipbook__overlay-close:hover { background: rgba(217, 198, 174, 0.28); }
+.flipbook__overlay-frame {
+  flex: 1;
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+@keyframes flipbook-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (max-width: 760px) {
+  .flipbook__overlay-title { display: none; }
+  .flipbook__overlay-bar { padding: 6px 12px; }
+  .flipbook__overlay-actions { margin-left: auto; gap: 12px; }
+  .flipbook__overlay-close { padding: 8px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flipbook__overlay { animation: none; }
+}
